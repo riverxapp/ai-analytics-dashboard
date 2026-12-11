@@ -21,6 +21,7 @@ function getCliEnvLike(name) {
 const PORT = Number(getCliFlag("--port") || getCliEnvLike("PORT") || process.env.PORT || "5173");
 const HOST = getCliFlag("--host") || getCliEnvLike("HOST") || process.env.HOST || "0.0.0.0";
 const ROOT = process.cwd();
+const resolvedRoot = path.resolve(ROOT);
 const __filename = fileURLToPath(import.meta.url);
 const isDirectRun = process.argv[1] ? path.resolve(process.argv[1]) === __filename : false;
 
@@ -28,7 +29,8 @@ const server = http.createServer((req, res) => {
   const reqPath = (req.url || "/").split("?")[0];
   const filePath = path.join(ROOT, reqPath === "/" ? "index.html" : reqPath);
 
-  if (!filePath.startsWith(ROOT)) {
+  const resolvedPath = path.resolve(filePath);
+  if (resolvedPath !== resolvedRoot && !resolvedPath.startsWith(resolvedRoot + path.sep)) {
     res.writeHead(403);
     res.end("Forbidden");
     return;
